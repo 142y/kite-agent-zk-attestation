@@ -16,3 +16,6 @@ epoch strings directly as unsigned integers and decode the hex fields to
 bytes. The first and last proofs are identical. Their 33-byte proof field
 crosses an ABI word boundary, and their epoch exceeds the JavaScript safe
 integer range. Compare each item digest before checking the batch commitment.
+
+Run `npm run test:contracts` to cross-check this fixture with Solidity's
+`abi.encode` and `keccak256` on a local EVM.
