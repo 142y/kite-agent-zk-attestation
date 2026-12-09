@@ -30,9 +30,14 @@ describe('ordered proof batch commitments', () => {
     const proofs = fixture.proofs.map((item: Omit<AgentExecutionProof, 'computationEpoch'> & { computationEpoch: string }) => ({
       ...item, computationEpoch: BigInt(item.computationEpoch),
     }));
-    expect(optimizer.commitProofs(proofs)).toEqual({
-      proofDigests: fixture.proofDigests, commitment: fixture.commitment,
-    });
+    const expected = { proofDigests: fixture.proofDigests, commitment: fixture.commitment };
+    expect(optimizer.commitProofs(proofs)).toEqual(expected);
+    // Different ingestion times for the two occurrences of the same proof
+    // must still produce the same portable item digest.
+    const observed = proofs.map((p: AgentExecutionProof, index: number) => ({
+      ...p, timestamp: 1700000000000 + index,
+    }));
+    expect(optimizer.commitProofs(observed)).toEqual(expected);
   });
 
   it('rejects empty batches, partial proof bytes and out-of-range epochs', () => {

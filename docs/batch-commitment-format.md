@@ -19,3 +19,8 @@ integer range. Compare each item digest before checking the batch commitment.
 
 Run `npm run test:contracts` to cross-check this fixture with Solidity's
 `abi.encode` and `keccak256` on a local EVM.
+
+When replaying the fixture from a database, keep observation timestamps in
+local metadata. Two observations of the same proof may have different
+timestamps and still have exactly the same item digest. The fixture test
+also replays the batch with a distinct timestamp on every observation.
