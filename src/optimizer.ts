@@ -32,6 +32,15 @@ function checkedProof(raw: AgentExecutionProof): AgentExecutionProof {
   return proof;
 }
 
+/** Compute the v1 item digest used in an ordered proof batch. */
+export function computeProofItemDigest(raw: AgentExecutionProof): Hex {
+  const proof = checkedProof(raw);
+  return keccak256(encodeAbiParameters(
+    [{ type: 'bytes32' }, { type: 'bytes32' }, { type: 'bytes32' }, { type: 'uint256' }, { type: 'bytes32' }, { type: 'bytes' }],
+    [itemDomain, proof.agentId, proof.stateHash, proof.computationEpoch, proof.x402ReceiptHash, proof.zkProof]
+  ));
+}
+
 function assertProofArray(proofs: unknown): asserts proofs is AgentExecutionProof[] {
   if (!Array.isArray(proofs)) {
     throw new TypeError('proofs must be an array of AgentExecutionProof');
@@ -57,13 +66,7 @@ export class SnarkRecursionOptimizer {
   public commitProofs(proofs: AgentExecutionProof[]): ProofBatchCommitment {
     assertProofArray(proofs);
     if (proofs.length === 0) throw new Error('Cannot fold an empty proof set');
-    const proofDigests = proofs.map(raw => {
-      const proof = checkedProof(raw);
-      return keccak256(encodeAbiParameters(
-        [{ type: 'bytes32' }, { type: 'bytes32' }, { type: 'bytes32' }, { type: 'uint256' }, { type: 'bytes32' }, { type: 'bytes' }],
-        [itemDomain, proof.agentId, proof.stateHash, proof.computationEpoch, proof.x402ReceiptHash, proof.zkProof]
-      ));
-    });
+    const proofDigests = proofs.map(computeProofItemDigest);
     const commitment = keccak256(encodeAbiParameters(
       [{ type: 'bytes32' }, { type: 'uint256' }, { type: 'bytes32[]' }],
       [batchDomain, BigInt(proofDigests.length), proofDigests]
