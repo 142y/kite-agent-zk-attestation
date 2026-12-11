@@ -13,3 +13,7 @@ a single proof with an entry in `proofDigests` without building a new batch.
 The helper validates the input and returns the v1 item digest. Checking batch
 membership still requires an independently trusted batch commitment and the
 ordered digest list.
+
+Call `computeBatchCommitment(proofDigests)` to hash a stored list and
+compare the result with the trusted commitment. Preserve the original order
+and duplicates. The function requires at least one 32-byte digest.
