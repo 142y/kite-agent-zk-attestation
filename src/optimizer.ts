@@ -46,14 +46,18 @@ export function computeBatchCommitment(proofDigests: readonly Hex[]): Hex {
   if (!Array.isArray(proofDigests) || proofDigests.length === 0) {
     throw new TypeError('Expected a non-empty array of proof digests');
   }
-  for (const digest of proofDigests) {
+  const count = proofDigests.length;
+  const validated: Hex[] = [];
+  for (let i = 0; i < count; i++) {
+    const digest: Hex = proofDigests[i];
     if (typeof digest !== 'string' || !/^0x[0-9a-fA-F]{64}$/.test(digest)) {
       throw new TypeError('Expected a 32-byte proof digest');
     }
+    validated.push(digest);
   }
   return keccak256(encodeAbiParameters(
     [{ type: 'bytes32' }, { type: 'uint256' }, { type: 'bytes32[]' }],
-    [batchDomain, BigInt(proofDigests.length), proofDigests]
+    [batchDomain, BigInt(validated.length), validated]
   ));
 }
 

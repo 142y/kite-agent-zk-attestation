@@ -37,6 +37,15 @@ describe('ordered proof batch commitments', () => {
     expect(() => computeBatchCommitment(new Array(2))).toThrow();
   });
 
+  it('reads each lazily computed digest once when replaying a receipt', () => {
+    const digest = computeProofItemDigest(proof());
+    const lazy = [digest];
+    let reads = 0;
+    Object.defineProperty(lazy, 0, { get() { reads++; return digest; } });
+    expect(computeBatchCommitment(lazy)).toBe(computeBatchCommitment([digest]));
+    expect(reads).toBe(1);
+  });
+
   it('rejects empty batches, partial proof bytes and out-of-range epochs', () => {
     expect(() => computeProofItemDigest({ ...proof(), zkProof: '0x1' })).toThrow();
     expect(() => optimizer.commitProofs([])).toThrow();
