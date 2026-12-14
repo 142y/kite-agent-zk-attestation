@@ -17,3 +17,11 @@ ordered digest list.
 Call `computeBatchCommitment(proofDigests)` to hash a stored list and
 compare the result with the trusted commitment. Preserve the original order
 and duplicates. The function requires at least one 32-byte digest.
+
+Run `npm run build && node examples/check-batch-receipt.cjs` to check a sample
+receipt against a fixed v1 commitment. The example restores a decimal epoch
+from its saved string with `BigInt`, checks the whole ordered list against the
+trusted commitment, and compares the supplied proof with the digest at the
+claimed index. It also exercises a wrong index and a reordered list. This
+check establishes inclusion of the supplied bytes. Verifying the underlying
+proof requires the corresponding verifier.
