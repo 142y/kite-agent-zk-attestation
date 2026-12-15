@@ -25,3 +25,11 @@ trusted commitment, and compares the supplied proof with the digest at the
 claimed index. It also exercises a wrong index and a reordered list. This
 check establishes inclusion of the supplied bytes. Verifying the underlying
 proof requires the corresponding verifier.
+
+To check a receipt saved by another application, run
+`node examples/check-batch-receipt.cjs receipt.json "$TRUSTED_BATCH_COMMITMENT"`.
+Supply the trusted commitment from an independent source. The JSON object
+contains a zero-based integer `index`, the ordered `proofDigests` array and
+the `proof` object shown in the example. Encode `proof.computationEpoch` as
+a decimal string so epochs above JavaScript's safe integer range survive
+serialization. The command exits with status 1 if the receipt fails validation.
